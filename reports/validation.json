@@ -1,8 +1,8 @@
 {
-  "n_raw": 389,
+  "n_raw": 449,
   "n_invalid_rows": 0,
   "n_duplicate_dates_removed": 0,
-  "n_clean": 389,
+  "n_clean": 449,
   "invalid_fraction": 0.0,
   "rule_violations": {
     "bad_date": 0,
@@ -14,12 +14,12 @@
   },
   "out_of_order_rows": 0,
   "first_date": "2013-02-08",
-  "last_date": "2014-08-25",
+  "last_date": "2014-11-18",
   "n_gaps_over_limit": 0,
   "gap_dates": [],
   "n_extreme_moves": 0,
   "extreme_move_dates": [],
   "raw_path": "data/raw/nvda.csv",
-  "raw_md5": "1a4394040d98a3522e151e707ce7f485",
-  "raw_sha256": "4c058b9392d381c5c12903387d2afe733e0e111929e3691c7303fe73d2c5b113"
+  "raw_md5": "428e49e7d3f819126d1df9bca2496e9b",
+  "raw_sha256": "43405327c393a53c7dbf63db06aa5825bfc85aec95aa0738c0ee51adf545b02f"
 }

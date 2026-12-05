@@ -5,8 +5,8 @@ stages:
     deps:
     - path: data/raw/nvda.csv
       hash: md5
-      md5: 1a4394040d98a3522e151e707ce7f485
-      size: 18150
+      md5: 428e49e7d3f819126d1df9bca2496e9b
+      size: 20990
     - path: src/nvda_mlops/config.py
       hash: md5
       md5: 31c8d8294281ece9f38f6225da7f69e7
@@ -26,19 +26,19 @@ stages:
     outs:
     - path: data/interim/clean.csv
       hash: md5
-      md5: 8aa3b7776cc263b29dc07c3a7fceb3b7
-      size: 17104
+      md5: 352edc0352e44163ea332f9b4080e283
+      size: 19765
     - path: reports/validation.json
       hash: md5
-      md5: 532f3c86e06f697ce9b98103aebaeada
+      md5: e0a57bcaddb4303d2008483bc98d644e
       size: 668
   featurize:
     cmd: python -m nvda_mlops.features
     deps:
     - path: data/interim/clean.csv
       hash: md5
-      md5: 8aa3b7776cc263b29dc07c3a7fceb3b7
-      size: 17104
+      md5: 352edc0352e44163ea332f9b4080e283
+      size: 19765
     - path: src/nvda_mlops/config.py
       hash: md5
       md5: 31c8d8294281ece9f38f6225da7f69e7
@@ -68,18 +68,18 @@ stages:
     outs:
     - path: data/processed/features.csv
       hash: md5
-      md5: b7f000ed8c0e32d62097248e2d8ce15d
-      size: 137183
+      md5: b8f6eb75fd8459b4fc1491de9ac99819
+      size: 158930
   train:
     cmd: python -m nvda_mlops.train
     deps:
     - path: data/processed/features.csv
       hash: md5
-      md5: b7f000ed8c0e32d62097248e2d8ce15d
-      size: 137183
+      md5: b8f6eb75fd8459b4fc1491de9ac99819
+      size: 158930
     - path: reports/validation.json
       hash: md5
-      md5: 532f3c86e06f697ce9b98103aebaeada
+      md5: e0a57bcaddb4303d2008483bc98d644e
       size: 668
     - path: src/nvda_mlops/config.py
       hash: md5
@@ -146,17 +146,17 @@ stages:
     outs:
     - path: metrics/metrics.json
       hash: md5
-      md5: 8c0d1aaccdc828a195db47ffd8ced7fb
-      size: 520
+      md5: 7f5a28d2102e3030a1ab5e9585de4f56
+      size: 491
     - path: models/manifest.json
       hash: md5
-      md5: 601cd427118821857bd1d5fa16530efb
-      size: 1802
+      md5: 5f3fe4bc7d47a7c706f8d924d852d589
+      size: 1827
     - path: models/model.joblib
       hash: md5
-      md5: 767f260e88b445dc8c5f372ef97bbd59
+      md5: bb0c7c8a8296a8ed897f3a1ad7a5d571
       size: 3176
     - path: reports/cv_results.csv
       hash: md5
-      md5: 70702e7384952d151832be8822bded56
-      size: 1065
+      md5: ac623da4d3f559528cee3796b07cd250
+      size: 1087
