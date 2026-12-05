@@ -33,8 +33,8 @@ def file_hash(path: str, algo: str = "md5") -> str:
 def read_raw(path: str, symbol: str | None = None) -> pd.DataFrame:
     """Read comma- or tab-separated OHLCV. If the file holds several tickers
     (a Name/Ticker/Symbol column), keep only `symbol` and drop that column."""
-    df = pd.read_csv(path, sep=None, engine="python", dtype=str)
-    df.columns = [str(c).strip().lower() for c in df.columns]
+    df = pd.read_csv(path, sep=None, engine="python", dtype=str, encoding="utf-8-sig")
+    df.columns = [str(c).lstrip("\ufeff").strip().lower() for c in df.columns]
     sym_col = next((c for c in SYMBOL_COLUMNS if c in df.columns), None)
     if sym_col is not None:
         if not symbol:
@@ -58,7 +58,11 @@ def validate_bars(raw: pd.DataFrame, max_gap_days: int = 10, max_abs_log_move: f
     """Return (clean_df, report). clean_df has datetime `date`, float OHLC, int64 volume."""
     df = raw[REQUIRED].copy()
     n_raw = len(df)
-    date = pd.to_datetime(df["date"].astype(str).str.strip(), format="%Y-%m-%d", errors="coerce")
+    raw_dates = df["date"].astype(str).str.strip()
+    date = pd.to_datetime(raw_dates, format="%Y-%m-%d", errors="coerce")
+    if date.isna().any():
+        # Support US M/D/YYYY dates (e.g. 2/8/2013 from Kaggle CSVs) as a fallback.
+        date = date.fillna(pd.to_datetime(raw_dates[date.isna()], format="%m/%d/%Y", errors="coerce"))
     o, h, l, c, v = (_num(df[k]) for k in ["open", "high", "low", "close", "volume"])
 
     rules = {

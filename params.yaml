@@ -1,7 +1,7 @@
 # All tunable settings. DVC tracks these per stage, so changing a value
 # invalidates only the stages that depend on it.
 data:
-  symbol: NVDA            # used only when the CSV holds several tickers (has a Name/Ticker column)
+  symbol: AAL             # used only when the CSV holds several tickers (has a Name/Ticker column)
   min_rows: 300           # fail the prepare stage if fewer valid rows survive validation
   max_invalid_fraction: 0.02   # fail if more than 2% of raw rows are rejected
   max_gap_days: 10        # calendar-day gap beyond which a next-day label is not trusted

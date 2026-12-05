@@ -1,0 +1,162 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m nvda_mlops.data
+    deps:
+    - path: data/raw/nvda.csv
+      hash: md5
+      md5: 1a4394040d98a3522e151e707ce7f485
+      size: 18150
+    - path: src/nvda_mlops/config.py
+      hash: md5
+      md5: 31c8d8294281ece9f38f6225da7f69e7
+      size: 428
+    - path: src/nvda_mlops/data.py
+      hash: md5
+      md5: 459ba740f9c8bdf745752fad052366fb
+      size: 6089
+    params:
+      params.yaml:
+        data:
+          symbol: AAL
+          min_rows: 300
+          max_invalid_fraction: 0.02
+          max_gap_days: 10
+          max_abs_log_move: 0.4
+    outs:
+    - path: data/interim/clean.csv
+      hash: md5
+      md5: 8aa3b7776cc263b29dc07c3a7fceb3b7
+      size: 17104
+    - path: reports/validation.json
+      hash: md5
+      md5: 532f3c86e06f697ce9b98103aebaeada
+      size: 668
+  featurize:
+    cmd: python -m nvda_mlops.features
+    deps:
+    - path: data/interim/clean.csv
+      hash: md5
+      md5: 8aa3b7776cc263b29dc07c3a7fceb3b7
+      size: 17104
+    - path: src/nvda_mlops/config.py
+      hash: md5
+      md5: 31c8d8294281ece9f38f6225da7f69e7
+      size: 428
+    - path: src/nvda_mlops/features.py
+      hash: md5
+      md5: bc87c3bd8e75b91b07f82dde5ba028ea
+      size: 3090
+    params:
+      params.yaml:
+        data.max_gap_days: 10
+        features:
+          return_windows:
+          - 1
+          - 2
+          - 5
+          - 10
+          - 20
+          vol_windows:
+          - 5
+          - 20
+          sma_windows:
+          - 10
+          - 50
+          rsi_window: 14
+          volume_window: 20
+    outs:
+    - path: data/processed/features.csv
+      hash: md5
+      md5: b7f000ed8c0e32d62097248e2d8ce15d
+      size: 137183
+  train:
+    cmd: python -m nvda_mlops.train
+    deps:
+    - path: data/processed/features.csv
+      hash: md5
+      md5: b7f000ed8c0e32d62097248e2d8ce15d
+      size: 137183
+    - path: reports/validation.json
+      hash: md5
+      md5: 532f3c86e06f697ce9b98103aebaeada
+      size: 668
+    - path: src/nvda_mlops/config.py
+      hash: md5
+      md5: 31c8d8294281ece9f38f6225da7f69e7
+      size: 428
+    - path: src/nvda_mlops/evaluate.py
+      hash: md5
+      md5: 8a20c560a1ebc730cea3444d908478d0
+      size: 2143
+    - path: src/nvda_mlops/train.py
+      hash: md5
+      md5: 48eefaef9466d3a08b37bffceb26eab7
+      size: 10192
+    params:
+      params.yaml:
+        features:
+          return_windows:
+          - 1
+          - 2
+          - 5
+          - 10
+          - 20
+          vol_windows:
+          - 5
+          - 20
+          sma_windows:
+          - 10
+          - 50
+          rsi_window: 14
+          volume_window: 20
+        train:
+          experiment_name: nvda-direction
+          seed: 42
+          test_fraction: 0.2
+          n_splits: 5
+          gap: 1
+          prob_clip:
+          - 0.02
+          - 0.98
+          baseline_window: 60
+          baseline_clip:
+          - 0.05
+          - 0.95
+          baseline_min_obs: 10
+          gate_tolerance: 1.0
+          min_test_rows: 100
+          candidates:
+            logreg:
+              C:
+              - 0.01
+              - 0.1
+              - 1.0
+            hgb:
+              max_depth:
+              - 2
+              - 3
+              learning_rate:
+              - 0.05
+              max_iter:
+              - 100
+              - 200
+              min_samples_leaf:
+              - 40
+    outs:
+    - path: metrics/metrics.json
+      hash: md5
+      md5: 8c0d1aaccdc828a195db47ffd8ced7fb
+      size: 520
+    - path: models/manifest.json
+      hash: md5
+      md5: 601cd427118821857bd1d5fa16530efb
+      size: 1802
+    - path: models/model.joblib
+      hash: md5
+      md5: 767f260e88b445dc8c5f372ef97bbd59
+      size: 3176
+    - path: reports/cv_results.csv
+      hash: md5
+      md5: 70702e7384952d151832be8822bded56
+      size: 1065

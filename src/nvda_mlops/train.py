@@ -134,8 +134,11 @@ def main() -> int:
 
     use_mlflow = os.environ.get("MLFLOW_DISABLED", "0") != "1"
     if use_mlflow:
+        tracking_uri = os.environ.get("MLFLOW_TRACKING_URI", "file:./mlruns")
+        if tracking_uri.startswith("file:") or "://" not in tracking_uri:
+            os.environ.setdefault("MLFLOW_ALLOW_FILE_STORE", "true")
         import mlflow
-        mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", "file:./mlruns"))
+        mlflow.set_tracking_uri(tracking_uri)
         mlflow.set_experiment(cfg["experiment_name"])
         ctx = mlflow.start_run(run_name=version)
     else:

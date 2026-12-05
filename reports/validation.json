@@ -1,0 +1,25 @@
+{
+  "n_raw": 389,
+  "n_invalid_rows": 0,
+  "n_duplicate_dates_removed": 0,
+  "n_clean": 389,
+  "invalid_fraction": 0.0,
+  "rule_violations": {
+    "bad_date": 0,
+    "non_finite_price": 0,
+    "non_positive_price": 0,
+    "bad_volume": 0,
+    "high_below_ohlc": 0,
+    "low_above_ohlc": 0
+  },
+  "out_of_order_rows": 0,
+  "first_date": "2013-02-08",
+  "last_date": "2014-08-25",
+  "n_gaps_over_limit": 0,
+  "gap_dates": [],
+  "n_extreme_moves": 0,
+  "extreme_move_dates": [],
+  "raw_path": "data/raw/nvda.csv",
+  "raw_md5": "1a4394040d98a3522e151e707ce7f485",
+  "raw_sha256": "4c058b9392d381c5c12903387d2afe733e0e111929e3691c7303fe73d2c5b113"
+}

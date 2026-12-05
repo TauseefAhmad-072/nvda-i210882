@@ -1,0 +1,16 @@
+{
+  "cv_brier": 0.24722082450844388,
+  "cv_baseline_brier": 0.25273950617283947,
+  "test_brier": 0.2534631465280568,
+  "test_baseline_brier": 0.2602083333333334,
+  "brier_skill_vs_baseline": 0.025922255136371142,
+  "test_accuracy": 0.5882352941176471,
+  "test_baseline_accuracy": 0.5441176470588235,
+  "test_balanced_accuracy": 0.5305039787798409,
+  "test_log_loss": 0.700919033337752,
+  "test_roc_auc": 0.43147656940760387,
+  "n_train": 270,
+  "n_test": 68,
+  "n_final_fit": 339,
+  "gate_passed": false
+}
