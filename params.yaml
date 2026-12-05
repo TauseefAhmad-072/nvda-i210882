@@ -1,0 +1,36 @@
+# All tunable settings. DVC tracks these per stage, so changing a value
+# invalidates only the stages that depend on it.
+data:
+  symbol: NVDA            # used only when the CSV holds several tickers (has a Name/Ticker column)
+  min_rows: 300           # fail the prepare stage if fewer valid rows survive validation
+  max_invalid_fraction: 0.02   # fail if more than 2% of raw rows are rejected
+  max_gap_days: 10        # calendar-day gap beyond which a next-day label is not trusted
+  max_abs_log_move: 0.40  # daily |log return| above this is flagged (possible unadjusted split)
+
+features:
+  return_windows: [1, 2, 5, 10, 20]
+  vol_windows: [5, 20]
+  sma_windows: [10, 50]
+  rsi_window: 14
+  volume_window: 20
+
+train:
+  experiment_name: nvda-direction
+  seed: 42
+  test_fraction: 0.20     # most recent 20% of labeled rows = untouched hold-out
+  n_splits: 5             # walk-forward folds inside the training part
+  gap: 1                  # embargo rows between train and validation/test blocks
+  prob_clip: [0.02, 0.98]
+  baseline_window: 60     # causal baseline: UP fraction of last 60 known labels
+  baseline_clip: [0.05, 0.95]
+  baseline_min_obs: 10
+  gate_tolerance: 1.0     # candidate passes if test Brier <= baseline Brier * tolerance
+  min_test_rows: 100
+  candidates:
+    logreg:
+      C: [0.01, 0.1, 1.0]
+    hgb:
+      max_depth: [2, 3]
+      learning_rate: [0.05]
+      max_iter: [100, 200]
+      min_samples_leaf: [40]

@@ -1,0 +1,45 @@
+stages:
+  prepare:
+    cmd: python -m nvda_mlops.data
+    deps:
+      - src/nvda_mlops/data.py
+      - src/nvda_mlops/config.py
+      - data/raw/nvda.csv
+    params:
+      - data
+    outs:
+      - data/interim/clean.csv
+    metrics:
+      - reports/validation.json:
+          cache: false
+
+  featurize:
+    cmd: python -m nvda_mlops.features
+    deps:
+      - src/nvda_mlops/features.py
+      - src/nvda_mlops/config.py
+      - data/interim/clean.csv
+    params:
+      - features
+      - data.max_gap_days
+    outs:
+      - data/processed/features.csv
+
+  train:
+    cmd: python -m nvda_mlops.train
+    deps:
+      - src/nvda_mlops/train.py
+      - src/nvda_mlops/evaluate.py
+      - src/nvda_mlops/config.py
+      - data/processed/features.csv
+      - reports/validation.json
+    params:
+      - train
+      - features
+    outs:
+      - models/model.joblib
+      - models/manifest.json
+      - reports/cv_results.csv
+    metrics:
+      - metrics/metrics.json:
+          cache: false
