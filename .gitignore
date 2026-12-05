@@ -7,3 +7,5 @@ mlflow.db
 dvc-storage/
 data/snapshots/
 .venv/
+./data
+

@@ -56,8 +56,65 @@ Retrieve an old version with `git checkout data-v1 && dvc checkout`.
 
 ```bash
 python -m nvda_mlops.predict          # scores the latest row of data/interim/clean.csv
-make test                             # 19 tests: validation, leakage, labels, baseline, gate, e2e
+make test                             # 19 pipeline tests + API tests
 ```
+
+## REST API (FastAPI)
+
+### Installation & startup
+
+```bash
+pip install -r requirements.txt && pip install -e .
+uvicorn nvda_mlops.api:app --host 127.0.0.1 --port 8000
+```
+
+Configurable environment variables (optional, relative repo defaults shown):
+- `MODEL_PATH=models/model.joblib`
+- `CLEAN_PATH=data/interim/clean.csv`
+- `PARAMS_PATH=params.yaml`
+
+Interactive Swagger UI is available at `http://127.0.0.1:8000/docs`.
+
+### Endpoints
+
+| Method & Path | Description |
+|---|---|
+| `GET /health` | Liveness check (`200`), does not load the ML model |
+| `GET /ready` | Readiness check (`200` if `params.yaml` and `model.joblib` load, else `503`) |
+| `GET /prediction/latest` | Scores the latest row of `data/interim/clean.csv` via `predict_latest` |
+| `POST /prediction` | Validates chronological OHLCV `bars` and scores the latest bar |
+| `GET /metrics` | Prometheus-compatible request, error, and latency counters |
+| `GET /agent/status` | Placeholder returning `NOT_CONFIGURED` |
+
+### Example requests & responses
+
+```bash
+curl http://127.0.0.1:8000/health
+# {"service":"nvda-mlops-api","status":"ok","version":"0.1.0"}
+
+curl http://127.0.0.1:8000/ready
+# {"ready":true,"status":"ready","reason":null,"model_path":"models\\model.joblib","params_path":"params.yaml","model_version":"nvda-..."}
+
+curl http://127.0.0.1:8000/prediction/latest
+# {"as_of":"2014-11-18","direction":"UP","probability_up":0.5187982862762381,"confidence":0.518798,"model_version":"nvda-...","predicted_at":"..."}
+
+curl -X POST http://127.0.0.1:8000/prediction \
+  -H "Content-Type: application/json" \
+  -d '{"bars":[{"date":"2024-01-02","open":49.2,"high":49.5,"low":48.0,"close":48.1,"volume":41125400}, "... (50+ bars)"]}'
+```
+
+### API testing
+
+```bash
+pytest tests/test_api.py -v           # API tests only
+pytest -q                             # full suite (pipeline + API)
+```
+
+### API known limitations
+
+- `POST /prediction` cannot score a single isolated bar because rolling features (`sma_50_dist`, `vol_20`, `rsi`, etc.) require historical rows; requests with insufficient history return HTTP `422`.
+- `GET /metrics` keeps counters in memory per Uvicorn worker process.
+- `GET /agent/status` returns `NOT_CONFIGURED` until an autonomous agent is implemented.
 
 ## Limitations
 
